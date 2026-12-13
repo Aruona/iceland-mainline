@@ -58,7 +58,7 @@ jobs:
           cp "$K"/SHA256SUMS out/kernel/ 2>/dev/null || true
           cp "$K"/*.img "$K"/*.tar.gz out/kernel/ 2>/dev/null || true
           cp "$K"/initrd_deploy_net_*.cpio.zst out/kernel/ 2>/dev/null || true
-          cp -r "$K"/debs "$K"/tools "$K"/ramdeploy "$K"/charge out/kernel/ 2>/dev/null || true
+          cp -r "$K"/debs "$K"/tools "$K"/ramdeploy out/kernel/ 2>/dev/null || true
           BL=../build/bootloader
           cp "$BL"/TestBootApp.efi "$BL"/BootApp.efi "$BL"/BootUtil.efi "$BL"/esp.img \
              out/bootloader/ 2>/dev/null || true
@@ -129,6 +129,7 @@ jobs:
       - name: assemble deploy bundle (blob + ramdeploy)
         run: |
           set -e
+          chmod +x products/kernel/tools/makeblob products/kernel/tools/deployclient
           # decompress the sparse rootfs
           mkdir -p work
           for zst in products/userspace/*.sparse.img.zst; do
@@ -151,7 +152,8 @@ jobs:
               products/kernel/debs/linux-modules-*_arm64.deb
             echo "blob: $(du -h "work/$BLOB")"
           else
-            echo "WARNING: cannot build blob (missing sparse/debs/makeblob)"
+            echo "ERROR: cannot build blob (missing sparse/debs/makeblob)" >&2
+            exit 1
           fi
 
           # self-contained ramdeploy bundle
@@ -159,6 +161,7 @@ jobs:
           cp products/kernel/ramdeploy/*_ramdeploy.bin dist/ramdeploy/ 2>/dev/null || true
           cp products/bootloader/TestBootApp.efi dist/ramdeploy/ 2>/dev/null || true
           cp products/kernel/tools/deployclient dist/ramdeploy/ 2>/dev/null || true
+          chmod +x dist/ramdeploy/deployclient
           [ -n "$BLOB" ] && cp "work/$BLOB" dist/ramdeploy/
 
           cat > dist/ramdeploy/ramdeploy.sh << 'EOS'

@@ -29,7 +29,7 @@ jobs:
 
       - name: clone main + kernel (recursive) + bl + container
         run: |
-          git clone --depth 1 https://github.com/SuperTurtleDev/iceland-mainline.git .
+          git clone --depth 1 "${{ github.server_url }}/${{ github.repository }}.git" .
           git clone --depth 1 --recursive --shallow-submodules \
             https://github.com/SuperTurtleDev/iceland-mainline-kernel.git kernel
           git clone --depth 1 --recursive --shallow-submodules \
@@ -37,9 +37,12 @@ jobs:
           git clone --depth 1 \
             https://github.com/SuperTurtleDev/iceland-build-container.git podman_container
 
-      - name: rootless podman prereqs
+      - name: rootless podman & qemu-aarch64 binfmt prereqs
         run: |
           sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$USER"
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
+          ls /proc/sys/fs/binfmt_misc/ | grep -i aarch64
+          cat /proc/sys/fs/binfmt_misc/qemu-aarch64
           podman info >/dev/null && echo podman-ok
 
       - name: buildbl.sh
@@ -73,16 +76,17 @@ jobs:
     steps:
       - name: clone main + userspace
         run: |
-          git clone --depth 1 https://github.com/SuperTurtleDev/iceland-mainline.git .
+          git clone --depth 1 "${{ github.server_url }}/${{ github.repository }}.git" .
           git clone --depth 1 --recursive --shallow-submodules \
-            https://github.com/SuperTurtleDev/iceland-mainline-userspace.git userspace
+            https://github.com/Aruona/iceland-mainline-userspace.git userspace
 
       - name: qemu-user-static (arm64 emulation for debootstrap)
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends qemu-user-static
-          docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+          docker run --privileged --rm tonistiigi/binfmt --install arm64
           ls /proc/sys/fs/binfmt_misc/ | grep -i aarch64
+          cat /proc/sys/fs/binfmt_misc/qemu-aarch64
 
       - name: builduserspace.sh
         run: bash scripts/builduserspace.sh

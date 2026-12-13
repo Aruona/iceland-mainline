@@ -79,6 +79,8 @@ jobs:
           git clone --depth 1 "${{ github.server_url }}/${{ github.repository }}.git" .
           git clone --depth 1 --recursive --shallow-submodules \
             https://github.com/Aruona/iceland-mainline-userspace.git userspace
+          chmod +x userspace/build.sh userspace/scripts/*.sh \
+                   userspace/fastcharge/*.sh userspace/presets/*/build-deb.sh
 
       - name: host prerequisites (native arm64)
         run: |

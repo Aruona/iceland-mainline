@@ -71,7 +71,7 @@ jobs:
           path: out
 
   userspace:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
     steps:
       - name: clone main + userspace
@@ -80,13 +80,14 @@ jobs:
           git clone --depth 1 --recursive --shallow-submodules \
             https://github.com/Aruona/iceland-mainline-userspace.git userspace
 
-      - name: qemu-user-static (arm64 emulation for debootstrap)
+      - name: host prerequisites (native arm64)
         run: |
+          uname -m
           sudo apt-get update -q
-          sudo apt-get install -y --no-install-recommends qemu-user-static
-          docker run --privileged --rm tonistiigi/binfmt --install arm64
-          ls /proc/sys/fs/binfmt_misc/ | grep -i aarch64
-          cat /proc/sys/fs/binfmt_misc/qemu-aarch64
+          sudo apt-get install -y --no-install-recommends \
+            podman dpkg-dev debootstrap ubuntu-keyring \
+            android-sdk-libsparse-utils e2fsprogs zstd
+          sudo podman info >/dev/null && echo podman-ok
 
       - name: builduserspace.sh
         run: bash scripts/builduserspace.sh

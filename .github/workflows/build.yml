@@ -31,7 +31,7 @@ jobs:
         run: |
           git clone --depth 1 "${{ github.server_url }}/${{ github.repository }}.git" .
           git clone --depth 1 --recursive --shallow-submodules \
-            https://github.com/SuperTurtleDev/iceland-mainline-kernel.git kernel
+            https://github.com/Aruona/iceland-mainline-kernel.git kernel
           git clone --depth 1 --recursive --shallow-submodules \
             https://github.com/SuperTurtleDev/iceland-mainline-bootloader.git bootloader
           git clone --depth 1 \
